@@ -1,0 +1,147 @@
+import os
+import math
+import random
+import pygame
+import time
+
+def run_game():
+    pygame.init()
+
+    bandage_on_injury = False
+
+    screen_x = 1000
+    screen_y = 800
+
+    screen = pygame.display.set_mode((screen_x, screen_y))
+    pygame.display.set_caption("hra")
+
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    TEXTURES_DIR = os.path.join(BASE_DIR, "textures")
+
+    patient = pygame.image.load(os.path.join(TEXTURES_DIR, "patient_detailed.png")).convert_alpha()
+    inj_mass_bleed = pygame.image.load(os.path.join(TEXTURES_DIR, "injury_massive_bleeding.png")).convert_alpha()
+    patient_resised = pygame.transform.scale(patient, (300, 660))
+    rolled_up_bandage = pygame.image.load(os.path.join(TEXTURES_DIR, "rolled_up_bandage.png")).convert_alpha()
+    text_font = pygame.font.SysFont("Arial", 30)
+
+    screen_center = screen_x / 2
+
+    def mass_inj_place(body_part:str = "nothing", side:str = "nothing"):
+        global bp_place
+        global side_place
+
+        body_parts = ["crotch", "thigh", "shin", "shoulder", "biceps", "forearm"]
+        if body_part in body_parts:
+                    bp_place
+        else:
+            bp_place = random.choice(body_parts)
+
+        if side == "left":
+                side_place = "left"
+        elif side == "right":
+                side_place = "right"
+        else:
+            side = ["left", "right"]
+            side_place = (random.choice (side))
+
+    def mass_inj_poss(bp_place:str, side_place:str, center:int):
+        global inj_poss_x
+        global inj_poss_y
+        global inj_mass_bleed_real
+        global bandage_on_injury
+
+        #"crotch", "thigh", "shin", "shoulder", "biceps", "forearm"
+        x_start = 15
+        y_start = 420
+        x_end = 10
+        y_end = 6
+
+        x_possition = random.randint(1, x_end)
+        y_possition = x_possition * y_end
+
+        if side_place == "right":
+            l_r = 1
+            inj_mass_bleed_real = pygame.transform.flip(inj_mass_bleed, True, False)
+        else:
+            l_r = -1
+            inj_mass_bleed_real = inj_mass_bleed
+        inj_poss_x = center + (x_possition + x_start) * l_r
+        inj_poss_y = y_possition + y_start
+
+        bandage_on_injury = False
+
+
+    def reset_injury():
+        global thigh_inj_poss_x
+        global thigh_inj_poss_y
+        global inj_mass_bleed_real
+        global bandage_on_injury
+        side_possition = random.randint(0,1)
+        x_possition = random.randint(1,10)
+        y_possition = x_possition * 6
+        thighs = 420
+        center = 500
+        thigh = 15
+        if side_possition == 0:
+            l_r = 1
+            inj_mass_bleed_real = pygame.transform.flip(inj_mass_bleed, True, False)
+        else:
+            l_r = -1
+            inj_mass_bleed_real = inj_mass_bleed
+        thigh_inj_poss_x = center + (x_possition + thigh) * l_r
+        thigh_inj_poss_y = y_possition + thighs
+
+        bandage_on_injury = False
+
+    mass_inj_place()
+    mass_inj_poss(bp_place, side_place, screen_center)
+
+
+    clock = pygame.time.Clock()
+
+    running = True
+
+
+        
+
+    text_reset = text_font.render("Resetovat", True, (255, 255, 255))
+
+
+
+    game_state = "game"
+    while running:
+        button_injury_reset = pygame.Rect(80, 700, 400, 100)
+        button_place_bandage = pygame.Rect(inj_poss_x - 18, inj_poss_y - 22, 36, 43)
+
+
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if button_injury_reset.collidepoint(event.pos):
+                    mass_inj_poss()
+                if button_place_bandage.collidepoint(event.pos):
+                    bandage_on_injury = True
+        if game_state == "game":
+            screen.fill((180, 30, 50))
+            screen.blit(patient_resised, patient_resised.get_rect(center=(500, 400)))
+            screen.blit(inj_mass_bleed_real, inj_mass_bleed_real.get_rect(center=(inj_poss_x, inj_poss_y)))
+            pygame.draw.rect(screen, (0, 0, 0), (80, 700, 400, 100))
+            screen.blit(text_reset, (80, 700))
+        if bandage_on_injury == True:
+            screen.blit(rolled_up_bandage, rolled_up_bandage.get_rect(center=(inj_poss_x, inj_poss_y)))
+
+        else:
+            pass
+
+
+
+
+        pygame.display.flip()
+
+
+        clock.tick(60)
+
+    pygame.quit()
