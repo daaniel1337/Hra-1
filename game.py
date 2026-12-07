@@ -5,6 +5,9 @@ import pygame
 import time
 
 def run_game():
+    
+    global bandage_on_injury
+
     pygame.init()
 
     bandage_on_injury = False
@@ -31,19 +34,19 @@ def run_game():
         global bp_place
         global side_place
 
-        body_parts = ["crotch", "thigh", "shin", "shoulder", "biceps", "forearm"]
+        body_parts = ["crotch", "thigh", "shin", "shoulder", "biceps", "forearm", "neck"]
         if body_part in body_parts:
-                    bp_place
+            bp_place = body_part
         else:
             bp_place = random.choice(body_parts)
 
         if side == "left":
-                side_place = "left"
+            side_place = "left"
         elif side == "right":
-                side_place = "right"
+            side_place = "right"
         else:
-            side = ["left", "right"]
-            side_place = (random.choice (side))
+            side_place = random.choice(["left", "right"])
+
 
     def mass_inj_poss(bp_place:str, side_place:str, center:int):
         global inj_poss_x
@@ -51,14 +54,24 @@ def run_game():
         global inj_mass_bleed_real
         global bandage_on_injury
 
-        #"crotch", "thigh", "shin", "shoulder", "biceps", "forearm"
-        x_start = 15
-        y_start = 420
-        x_end = 10
-        y_end = 6
+        body_parts = ["crotch", "thigh", "shin", "shoulder", "biceps", "forearm", "neck"]
 
-        x_possition = random.randint(1, x_end)
-        y_possition = x_possition * y_end
+        # Každá červená čára je úsečka (x_start, y_start) -> (x_end, y_end).
+        # x = vzdálenost od středu těla (symetrie se řeší níže pomocí l_r)
+        # y = absolutní pozice na obrazovce
+        # Hodnoty jsou už přepočítané na zmenšený obrázek (300x660, střed 500,400).
+        #               crotch  thigh  shin  shoulder  biceps  forearm  neck
+        x_start = [       0,     15,    24,    17,       54,     74,     17 ]
+        y_start = [     372,    399,   503,   197,      219,    319,    180 ]
+        x_end   = [      15,     24,    22,    54,       74,     93,     17 ]
+        y_end   = [     399,    503,   639,   219,      319,    387,    197 ]
+
+        i = body_parts.index(bp_place)
+
+        # náhodný bod na úsečce (t = 0 začátek, t = 1 konec)
+        t = random.random()
+        x_possition = x_start[i] + t * (x_end[i] - x_start[i])
+        y_possition = y_start[i] + t * (y_end[i] - y_start[i])
 
         if side_place == "right":
             l_r = 1
@@ -66,11 +79,11 @@ def run_game():
         else:
             l_r = -1
             inj_mass_bleed_real = inj_mass_bleed
-        inj_poss_x = center + (x_possition + x_start) * l_r
-        inj_poss_y = y_possition + y_start
+
+        inj_poss_x = center + x_possition * l_r
+        inj_poss_y = y_possition
 
         bandage_on_injury = False
-
 
     def reset_injury():
         global thigh_inj_poss_x
@@ -121,8 +134,9 @@ def run_game():
                 running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if button_injury_reset.collidepoint(event.pos):
-                    mass_inj_poss()
-                if button_place_bandage.collidepoint(event.pos):
+                    mass_inj_place()
+                    mass_inj_poss(bp_place, side_place, screen_center)
+                elif button_place_bandage.collidepoint(event.pos):
                     bandage_on_injury = True
         if game_state == "game":
             screen.fill((180, 30, 50))

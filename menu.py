@@ -38,7 +38,6 @@ def run_menu():
     running = True
 
     print("HRA SE SPOUSTI")
-    # MAIN MENU
     game_state = "menu"
     while running:
         for event in pygame.event.get():
@@ -71,6 +70,7 @@ def run_menu():
             screen.fill((180, 30, 50))
             screen.blit(text_options_menu, text_options_menu.get_rect(center=(500, 150)))
             screen.blit(text_back_to_menu, (80, 700))
+            
         else:
             run_game()
     
