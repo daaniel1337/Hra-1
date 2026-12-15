@@ -87,11 +87,15 @@ def run_game():
 
         # Souřadnice začátků a konců úseček pro jednotlivé části těla
         # Podle těchto souřadnic se určuje oblast, kde může být zranění
-        x_start = [0, 15, 24, 17, 54, 74, 17]
-        y_start = [372, 399, 503, 197, 219, 319, 180]
-
-        x_end = [15, 24, 22, 54, 74, 93, 17]
-        y_end = [399, 503, 639, 219, 319, 387, 197]
+                # Každá červená čára je úsečka (x_start, y_start) -> (x_end, y_end).
+        # x = vzdálenost od středu těla (symetrie se řeší níže pomocí l_r)
+        # y = absolutní pozice na obrazovce
+        # Hodnoty jsou už přepočítané na zmenšený obrázek (300x660, střed 500,400).
+        #               crotch  thigh  shin  shoulder  biceps  forearm  neck
+        x_start = [       0,     15,    24,    17,       54,     74,     17 ]
+        y_start = [     372,    399,   503,   197,      219,    319,    180 ]
+        x_end   = [      15,     24,    22,    54,       74,     93,     17 ]
+        y_end   = [     399,    503,   639,   219,      319,    387,    197 ]
 
         # Zjištění pořadí vybrané části těla v seznamu
         i = body_parts.index(bp_place)
