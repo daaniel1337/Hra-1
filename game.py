@@ -7,6 +7,9 @@ import time
 def run_game():
     
     global bandage_on_injury
+    global bandage_not_on_injury
+    global x
+    global y
 
     pygame.init()
 
@@ -53,6 +56,9 @@ def run_game():
         global inj_poss_y
         global inj_mass_bleed_real
         global bandage_on_injury
+        global bandage_not_on_injury
+        global x
+        global y
 
         body_parts = ["crotch", "thigh", "shin", "shoulder", "biceps", "forearm", "neck"]
 
@@ -84,12 +90,20 @@ def run_game():
         inj_poss_y = y_possition
 
         bandage_on_injury = False
+        bandage_not_on_injury = True
+        x = 100
+        y = 100
+        
+        
 
     def reset_injury():
         global thigh_inj_poss_x
         global thigh_inj_poss_y
         global inj_mass_bleed_real
         global bandage_on_injury
+        global bandage_not_on_injury
+        global x
+        global y
         side_possition = random.randint(0,1)
         x_possition = random.randint(1,10)
         y_possition = x_possition * 6
@@ -106,6 +120,9 @@ def run_game():
         thigh_inj_poss_y = y_possition + thighs
 
         bandage_on_injury = False
+        bandage_not_on_injury = True
+        x = 100
+        y = 100
 
     mass_inj_place()
     mass_inj_poss(bp_place, side_place, screen_center)
@@ -116,11 +133,14 @@ def run_game():
     running = True
 
 
-        
+
+    offset_x = 0
+    offset_y = 0
 
     text_reset = text_font.render("Resetovat", True, (255, 255, 255))
 
-
+    dragging = "false"
+    rolled_up_bandage_rect = rolled_up_bandage.get_rect(topleft=(x, y))
 
     game_state = "game"
     while running:
@@ -136,14 +156,33 @@ def run_game():
                 if button_injury_reset.collidepoint(event.pos):
                     mass_inj_place()
                     mass_inj_poss(bp_place, side_place, screen_center)
-                elif button_place_bandage.collidepoint(event.pos):
+
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if rolled_up_bandage_rect.collidepoint(event.pos) and bandage_not_on_injury:
+                    dragging = True
+                    offset_x = x - event.pos[0]
+                    offset_y = y - event.pos[1]
+                
+            if event.type == pygame.MOUSEBUTTONUP:
+                dragging = False
+                if button_place_bandage.collidepoint(event.pos):
                     bandage_on_injury = True
+                    bandage_not_on_injury = False
+
+            if event.type == pygame.MOUSEMOTION and dragging:
+                x = event.pos[0] + offset_x
+                y = event.pos[1] + offset_y
+        rolled_up_bandage_rect = rolled_up_bandage.get_rect(topleft=(x, y))
+        
         if game_state == "game":
             screen.fill((180, 30, 50))
             screen.blit(patient_resised, patient_resised.get_rect(center=(500, 400)))
             screen.blit(inj_mass_bleed_real, inj_mass_bleed_real.get_rect(center=(inj_poss_x, inj_poss_y)))
             pygame.draw.rect(screen, (0, 0, 0), (80, 700, 400, 100))
             screen.blit(text_reset, (80, 700))
+        if bandage_not_on_injury == True:
+            screen.blit(rolled_up_bandage, rolled_up_bandage_rect)
         if bandage_on_injury == True:
             screen.blit(rolled_up_bandage, rolled_up_bandage.get_rect(center=(inj_poss_x, inj_poss_y)))
 
